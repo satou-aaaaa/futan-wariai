@@ -562,6 +562,15 @@ check("画面のエラーが無い", errors.length === 0, errors.slice(0, 3).joi
 }
 
 const ng = results.filter((r) => !r.ok);
+// 文の選び肢で、正解だけがいちばん長いことが続かない（game-fun と同じ数え方：練習の種 fun0〜29。直す前 77%・直したあと 9%・目安 40% 以下）
+{
+  let n = 0, long = 0;
+  for (const k of G.KINDS) for (let s = 0; s < 30; s++) {
+    const P = G.make(`${typeof k === "string" ? k : k.id}|fun${s}`); if (!P || P.type !== "fact" || P.opts.length < 3) continue;
+    const len = (o) => [...String(o)].length; n++; if (P.opts.every((o) => o === P.ans || len(o) < len(P.ans))) long++;
+  }
+  check("文の選び肢で、正解だけがいちばん長い割合が 40% 以下", n >= 100 && long / n <= 0.4, `${long}/${n}`);
+}
 const md = `# 窓口は何割？ QA\n\n${results.map((r) => `- ${r.ok ? "✅" : "❌"} ${r.name}${r.detail ? `（${r.detail}）` : ""}`).join("\n")}\n\n${ng.length ? `❌ ${ng.length}件` : `✅ ${results.length}項目すべて通過`}\n`;
 mkdirSync(path.join(root, "qa-report"), { recursive: true });
 writeFileSync(path.join(root, "qa-report/report.md"), md);
