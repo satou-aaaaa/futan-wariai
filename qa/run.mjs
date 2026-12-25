@@ -564,7 +564,6 @@ check("画面のエラーが無い", errors.length === 0, errors.slice(0, 3).joi
   check("見やすさ・読みやすさの検査（qa/a11y.mjs。中身は qa-report/a11y.md）", a.status === 0, (a.stdout.match(/^- ❌.*$/gm) || []).join(" / ") || (a.status ? a.stderr.slice(-300) : ""));
 }
 
-const ng = results.filter((r) => !r.ok);
 // 文の選び肢で、正解だけがいちばん長いことが続かない（game-fun と同じ数え方：練習の種 fun0〜29。直す前 77%・直したあと 9%・目安 40% 以下）
 {
   let n = 0, long = 0;
@@ -574,6 +573,8 @@ const ng = results.filter((r) => !r.ok);
   }
   check("文の選び肢で、正解だけがいちばん長い割合が 40% 以下", n >= 100 && long / n <= 0.4, `${long}/${n}`);
 }
+// 集計は検査をすべて足し終えたあとに置く（前に置くと、あとの検査が ❌ でも「すべて通過」・終了コード0になる）
+const ng = results.filter((r) => !r.ok);
 const md = `# 窓口は何割？ QA\n\n${results.map((r) => `- ${r.ok ? "✅" : "❌"} ${r.name}${r.detail ? `（${r.detail}）` : ""}`).join("\n")}\n\n${ng.length ? `❌ ${ng.length}件` : `✅ ${results.length}項目すべて通過`}\n`;
 mkdirSync(path.join(root, "qa-report"), { recursive: true });
 writeFileSync(path.join(root, "qa-report/report.md"), md);
